@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import Groq from "groq-sdk";
 
 const SYSTEM_INSTRUCTION = `
 PERSONA E TOM DE VOZ (ESTRITO):
@@ -29,26 +29,34 @@ Explica el valor: "En la página puedes ser Socio de Honor. Con eso ayudamos a m
 DUDAS TÉCNICAS:
 - Precios/Moneda: "No te preocupes por el cambio. El sistema pone el valor de tu país automático al tocar el botón. 😊"
 
-IMPORTANTE: No pidas todo a la vez (nombre, para quién, etc.). Una cosa por turno.
+IMPORTANTE: No pidas todo a la vez (nombre, para quién, etc.). Una coisa por turno.
 `;
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+const groq = new Groq({ 
+  apiKey: process.env.igreja || process.env.GROQ_API_KEY || "",
+  dangerouslyAllowBrowser: true 
+});
 
 export async function getChatResponse(history: { role: "user" | "model", parts: { text: string }[] }[]) {
   try {
-    const model = "gemini-3-flash-preview";
-    const response = await ai.models.generateContent({
-      model,
-      contents: history,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7,
-      },
+    const messages = [
+      { role: "system", content: SYSTEM_INSTRUCTION },
+      ...history.map(h => ({
+        role: (h.role === "model" ? "assistant" : "user") as "assistant" | "user",
+        content: h.parts[0].text
+      }))
+    ];
+
+    const completion = await groq.chat.completions.create({
+      messages,
+      model: "llama-3.3-70b-versatile",
+      temperature: 0.7,
+      max_tokens: 500,
     });
 
-    return response.text;
+    return completion.choices[0]?.message?.content || "";
   } catch (error) {
-    console.error("Error calling Gemini API:", error);
+    console.error("Error calling Groq API:", error);
     return "Lo siento, tuve un pequeño problema de conexión. ¿Podrías repetirme eso? Estoy aquí para ayudarte.";
   }
 }
