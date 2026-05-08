@@ -15,6 +15,7 @@ export default function ChatContainer() {
   const [input, setInput] = useState('Hola María. Vi el\nanuncio y quiero recibir\nel Pack de Actividades\nBíblicas Free.');
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lastActivityRef = useRef<number>(Date.now());
   const nudgeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -50,6 +51,13 @@ export default function ChatContainer() {
       if (nudgeTimerRef.current) clearInterval(nudgeTimerRef.current);
     };
   }, [messages, isTyping]);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [input]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -283,6 +291,7 @@ export default function ChatContainer() {
           
           <div className="flex-1 px-2 mb-0.5">
              <textarea 
+              ref={textareaRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -293,8 +302,7 @@ export default function ChatContainer() {
               }}
               placeholder="Mensagem"
               rows={1}
-              style={{ height: input ? 'auto' : '24px' }}
-              className="w-full bg-transparent text-[17px] py-[7px] border-none focus:outline-none placeholder-[#8696a0] resize-none overflow-hidden leading-[1.3] max-h-[120px]"
+              className="w-full bg-transparent text-[17px] py-[7px] border-none focus:outline-none placeholder-[#8696a0] resize-none overflow-hidden leading-[1.3] max-h-[150px]"
             />
           </div>
 
